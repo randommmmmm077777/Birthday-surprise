@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎁 A Special Birthday Surprise 🎁</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Trebuchet MS', sans-serif;
+}
+
+body{
+    overflow:hidden;
+    background:linear-gradient(135deg,#ffdde1,#ee9ca7,#fad0c4);
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    position:relative;
+}
+
+/* Decorations */
+.balloon{
+    position:absolute;
+    width:50px;
+    animation:float 6s infinite ease-in-out;
+}
+.balloon:nth-child(1){left:5%;top:5%;}
+.balloon:nth-child(2){right:8%;top:10%;animation-delay:2s;}
+.balloon:nth-child(3){left:15%;bottom:8%;animation-delay:1s;}
+.balloon:nth-child(4){right:15%;bottom:12%;animation-delay:3s;}
+
+@keyframes float{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-20px);}
+}
+
+/* Gift */
+#giftContainer{
+    text-align:center;
+    cursor:pointer;
+}
+
+#gift{
+    width:220px;
+    transition:0.4s;
+    animation:bounce 2s infinite;
+}
+
+@keyframes bounce{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-12px);}
+}
+
+.shake{
+    animation:shake 0.6s;
+}
+
+@keyframes shake{
+    0%{transform:translateX(0);}
+    20%{transform:translateX(-10px);}
+    40%{transform:translateX(10px);}
+    60%{transform:translateX(-10px);}
+    80%{transform:translateX(10px);}
+    100%{transform:translateX(0);}
+}
+
+/* Popup */
+.popup{
+    display:none;
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:white;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+    text-align:center;
+    z-index:1000;
+    min-width:300px;
+}
+
+.popup h2{
+    color:#ff4f81;
+    margin-bottom:15px;
+}
+
+.popup button{
+    margin:10px;
+    padding:10px 20px;
+    border:none;
+    border-radius:10px;
+    background:#ff6f91;
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.popup button:hover{
+    background:#ff3f70;
+}
+
+#overlay{
+    display:none;
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.3);
+    top:0;
+    left:0;
+    z-index:999;
+}
+
+/* Final message */
+#final{
+    display:none;
+    text-align:center;
+    animation:fadeIn 2s;
+}
+
+#final h1{
+    color:#fff;
+    font-size:55px;
+    text-shadow:3px 3px 8px #ff3d68;
+}
+
+#final h2{
+    color:white;
+    margin:15px 0;
+}
+
+#mumPic{
+    margin-top:20px;
+    width:280px;
+    border-radius:20px;
+    border:6px solid white;
+    box-shadow:0 0 20px rgba(255,255,255,0.8);
+}
+
+@keyframes fadeIn{
+    from{opacity:0;}
+    to{opacity:1;}
+}
+
+/* Confetti */
+.confetti{
+    position:absolute;
+    width:10px;
+    height:10px;
+    background:red;
+    animation:fall linear forwards;
+}
+
+@keyframes fall{
+    from{
+        transform:translateY(-100vh) rotate(0deg);
+    }
+    to{
+        transform:translateY(100vh) rotate(720deg);
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- Decorations -->
+<img class="balloon" src="https://cdn-icons-png.flaticon.com/512/3468/3468377.png">
+<img class="balloon" src="https://cdn-icons-png.flaticon.com/512/3468/3468377.png">
+<img class="balloon" src="https://cdn-icons-png.flaticon.com/512/3468/3468377.png">
+<img class="balloon" src="https://cdn-icons-png.flaticon.com/512/3468/3468377.png">
+
+<div id="giftContainer">
+    <img id="gift"
+    src="https://cdn-icons-png.flaticon.com/512/869/869636.png"
+    alt="Gift Box">
+    <p style="margin-top:15px;color:white;font-size:20px;">
+        🎀 Click the Gift 🎀
+    </p>
+</div>
+
+<div id="overlay"></div>
+
+<div class="popup" id="popup">
+    <h2 id="question"></h2>
+    <div id="buttons"></div>
+</div>
+
+<div id="final">
+    <h1>🎉 Happy Birthday Mummy!! 🎉</h1>
+    <h2>💖 Love you a lot! 💖</h2>
+    <img id="mumPic" src="mum-photo.jpg" alt="Mum's Photo">
+</div>
+
+<!-- Birthday music -->
+<audio id="music" loop>
+    <source src="birthday-music.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const overlay=document.getElementById("overlay");
+const popup=document.getElementById("popup");
+const question=document.getElementById("question");
+const buttons=document.getElementById("buttons");
+const gift=document.getElementById("gift");
+
+gift.addEventListener("click",()=>{
+    gift.classList.add("shake");
+    setTimeout(()=>{
+        gift.classList.remove("shake");
+        askBirthday();
+    },600);
+});
+
+function showPopup(text,btns){
+    overlay.style.display="block";
+    popup.style.display="block";
+    question.innerHTML=text;
+    buttons.innerHTML="";
+    btns.forEach(btn=>{
+        let b=document.createElement("button");
+        b.innerText=btn.text;
+        b.onclick=btn.action;
+        buttons.appendChild(b);
+    });
+}
+
+function closePopup(){
+    overlay.style.display="none";
+    popup.style.display="none";
+}
+
+function errorMsg(){
+    showPopup("😅 Ehh... Error! Gift not for you!",[
+        {text:"Okay",action:()=>closePopup()}
+    ]);
+}
+
+function askBirthday(){
+    showPopup("🎂 Is it your birthday?",[
+        {text:"Yes",action:()=>{
+            askName();
+        }},
+        {text:"No",action:()=>{
+            errorMsg();
+        }}
+    ]);
+}
+
+function askName(){
+    showPopup("✨ Awesome! One last question...<br><br>Is your name Ramya?",[
+        {text:"Yes",action:()=>{
+            askReady();
+        }},
+        {text:"No",action:()=>{
+            errorMsg();
+        }}
+    ]);
+}
+
+function askReady(){
+    showPopup("🥳 Fantastic! Are you ready for your gift?",[
+        {text:"Yes",action:()=>{
+            closePopup();
+            openGift();
+        }},
+        {text:"No",action:()=>{
+            showPopup("😄 Try Again!",[
+                {text:"Okay!",action:()=>{
+                    askReady();
+                }}
+            ]);
+        }}
+    ]);
+}
+
+function openGift(){
+    gift.src="https://cdn-icons-png.flaticon.com/512/5726/5726532.png";
+    gift.style.transform="scale(1.2)";
+
+    document.getElementById("music").play();
+
+    document.getElementById("giftContainer").style.display="none";
+    document.getElementById("final").style.display="block";
+
+    createConfetti();
+}
+
+function createConfetti(){
+    for(let i=0;i<180;i++){
+        let c=document.createElement("div");
+        c.className="confetti";
+        c.style.left=Math.random()*100+"vw";
+        c.style.background=
+        `hsl(${Math.random()*360},100%,60%)`;
+        c.style.animationDuration=(2+Math.random()*3)+"s";
+        c.style.opacity=Math.random();
+        document.body.appendChild(c);
+
+        setTimeout(()=>c.remove(),5000);
+    }
+}
+</script>
+
+</body>
+</html>
